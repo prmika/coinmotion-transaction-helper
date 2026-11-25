@@ -250,7 +250,7 @@ public class PdfReportGenerator : IReportGenerator
                             table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(2).Text(tx.RemainingQuantity.HasValue ? PdfNumberFormatter.Crypto(tx.RemainingQuantity.Value) : "-").FontSize(7);
                         }
                     });
-                    col.Item().Text("** Voitto/tappio on laskettu: Euro määrä - Käytetty hankintameno - Myyntikulu. / Profit/loss is calculated as Amount € - Cost Basis Used - Selling fee €.").FontSize(7).Italic();
+                    col.Item().Text("** Profit/loss is calculated as Amount € - Cost Basis Used - Selling fee €.").FontSize(7).Italic();
 
                     // Disclaimers
                     col.Item().PaddingTop(20).Text("Disclaimer").FontSize(14).Bold();
