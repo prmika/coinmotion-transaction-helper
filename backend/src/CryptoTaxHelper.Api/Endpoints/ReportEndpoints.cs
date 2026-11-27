@@ -16,13 +16,14 @@ public static class ReportEndpoints
         IFormFile file,
         int? year,
         ReportService reportService,
+        ILogger<ReportService> logger,
         CancellationToken ct)
     {
         if (file is null || !file.FileName.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
-            return Results.BadRequest(new { detail = "Upload a .csv file" });
+            return Results.BadRequest(new { code = "invalid_file_type", detail = "Upload a .csv file" });
 
         if (file.Length == 0)
-            return Results.BadRequest(new { detail = "File is empty" });
+            return Results.BadRequest(new { code = "empty_file", detail = "File is empty" });
 
         try
         {
@@ -32,7 +33,7 @@ public static class ReportEndpoints
             var transactions = await parser.ParseAsync(stream, ct);
 
             if (transactions.Count == 0)
-                return Results.BadRequest(new { detail = "No valid transactions found in CSV" });
+                return Results.BadRequest(new { code = "no_transactions", detail = "No valid transactions found in CSV" });
 
             var report = ReportService.ProcessTransactions(transactions);
 
@@ -53,7 +54,7 @@ public static class ReportEndpoints
             {
                 report = ReportService.FilterByYear(report, year.Value);
                 if (report.Currencies.Count == 0)
-                    return Results.BadRequest(new { detail = $"No report data found for year {year}." });
+                    return Results.BadRequest(new { code = "no_data_for_year", detail = "No report data found for the requested year." });
             }
 
             var metrics = ReportService.CalculateMetrics(report);
@@ -70,13 +71,16 @@ public static class ReportEndpoints
                 }
             });
         }
-        catch (FormatException ex)
+        catch (FormatException)
         {
-            return Results.BadRequest(new { detail = ex.Message });
+            // Log operational metadata only: never exception messages or CSV content.
+            logger.LogWarning("Report generation rejected: malformed CSV (code={Code}, size={Size})", "malformed_csv", file.Length);
+            return Results.BadRequest(new { code = "malformed_csv", detail = "The CSV file could not be parsed. Check the file is an unmodified Coinmotion export." });
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            return Results.BadRequest(new { detail = ex.Message });
+            logger.LogError("Report generation failed (code={Code}, exceptionType={ExceptionType})", "report_generation_failed", ex.GetType().Name);
+            return Results.Json(new { code = "report_generation_failed", detail = "Report generation failed." }, statusCode: 500);
         }
     }
 
@@ -84,7 +88,7 @@ public static class ReportEndpoints
     {
         var data = reportService.RetrieveReport(reportId);
         if (data is null)
-            return Results.NotFound(new { detail = "Report not found or has expired" });
+            return Results.NotFound(new { code = "report_not_found", detail = "Report not found or has expired" });
 
         reportService.RemoveReport(reportId);
 
