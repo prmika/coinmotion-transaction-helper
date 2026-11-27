@@ -15,7 +15,11 @@ var builder = WebApplication.CreateBuilder(args);
 QuestPDF.Settings.License = LicenseType.Community;
 
 // Register services
-builder.Services.AddInfrastructure();
+var retention = builder.Configuration.GetSection("ReportRetention").Get<CryptoTaxHelper.Infrastructure.Reports.ReportRetentionOptions>()
+    ?? new CryptoTaxHelper.Infrastructure.Reports.ReportRetentionOptions();
+if (retention.Ttl <= TimeSpan.Zero || retention.SweepInterval <= TimeSpan.Zero)
+    throw new InvalidOperationException("ReportRetention:Ttl and ReportRetention:SweepInterval must be positive.");
+builder.Services.AddInfrastructure(retention);
 builder.Services.AddScoped<ReportService>();
 
 // HTTP boundary limits (upload size, rate limits). See HttpLimitsOptions.

@@ -190,6 +190,33 @@ public class ReportEndpointTests : IClassFixture<WebApplicationFactory<Program>>
         ownerResponse.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
+    private HttpClient ClientWithClock(Microsoft.Extensions.Time.Testing.FakeTimeProvider clock) =>
+        _factory.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(clock))).CreateClient();
+
+    [Fact]
+    public async Task Download_ExpiredReport_Returns404()
+    {
+        var clock = new Microsoft.Extensions.Time.Testing.FakeTimeProvider(DateTimeOffset.Parse("2026-01-01T00:00:00Z"));
+        using var client = ClientWithClock(clock);
+        var reportId = await GenerateAndGetId(client, SampleCsv);
+
+        clock.Advance(TimeSpan.FromMinutes(31));
+
+        (await client.GetAsync($"/report/download/{reportId}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Download_BeforeExpiry_ReturnsZip()
+    {
+        var clock = new Microsoft.Extensions.Time.Testing.FakeTimeProvider(DateTimeOffset.Parse("2026-01-01T00:00:00Z"));
+        using var client = ClientWithClock(clock);
+        var reportId = await GenerateAndGetId(client, SampleCsv);
+
+        clock.Advance(TimeSpan.FromMinutes(29));
+
+        (await client.GetAsync($"/report/download/{reportId}")).StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
     private static MultipartFormDataContent CsvContent(string csv)
     {
         var content = new MultipartFormDataContent();

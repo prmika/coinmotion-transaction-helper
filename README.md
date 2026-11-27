@@ -85,7 +85,7 @@ Cors__AllowedOrigins__0=http://localhost:5173
 Cors__AllowedOrigins__1=http://<server-lan-ip>:5173
 ```
 
-The SPA uses Authorization Code with PKCE and keeps access tokens in memory. Its public OIDC settings are configured with `VITE_OIDC_AUTHORITY`, `VITE_OIDC_CLIENT_ID`, and optional `VITE_OIDC_SCOPE`; never put a client secret in `VITE_*` variables. The provider must allow the exact redirect URI `http://localhost:5173/` (or the deployed SPA origin). Both report endpoints require the configured scope; reports are owner-scoped and expire after 30 minutes.
+The SPA uses Authorization Code with PKCE and keeps access tokens in memory. Its public OIDC settings are configured with `VITE_OIDC_AUTHORITY`, `VITE_OIDC_CLIENT_ID`, and optional `VITE_OIDC_SCOPE`; never put a client secret in `VITE_*` variables. The provider must allow the exact redirect URI `http://localhost:5173/` (or the deployed SPA origin). Both report endpoints require the configured scope; reports are owner-scoped and expire after 30 minutes by default. Retention is configurable via `ReportRetention:Ttl` and `ReportRetention:SweepInterval` (`hh:mm:ss`, e.g. env `ReportRetention__Ttl=00:10:00`); expired reports are rejected on download (404) and deleted by a background sweep.
 Open the Vite URL shown in the terminal, normally <http://localhost:5173>. For another API address, create a local frontend `.env` (not committed) with `VITE_API_URL=http://localhost:<port>`.
 
 ## API
