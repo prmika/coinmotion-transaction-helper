@@ -3,6 +3,15 @@ export type Language = "fi" | "en";
 export const translations = {
   fi: {
     app: {
+      testNotice: {
+        title: "Testiversio",
+        items: [
+          "Tämä palvelu on testiversio.",
+          "Palvelu ei peri maksua.",
+          "Tulokset eivät ole veroneuvontaa.",
+          "Tarkista tulokset lähdetietoja vasten ennen käyttöä.",
+        ],
+      },
       title: "Kryptoveroraportit",
       subtitle:
         "Luo luovutusvoittolaskelmat valitsemasi välittäjän tapahtumatiedoista.",
@@ -101,6 +110,15 @@ export const translations = {
   },
   en: {
     app: {
+      testNotice: {
+        title: "Test version",
+        items: [
+          "This service is a test version.",
+          "No payment is collected.",
+          "Results are not tax advice.",
+          "Check the results against your source data before relying on them.",
+        ],
+      },
       title: "Crypto Tax Reports",
       subtitle:
         "Generate capital gains reports from your broker transaction statements.",
