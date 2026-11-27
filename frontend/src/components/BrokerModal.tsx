@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import type { BrokerConfig } from "../config/brokerConfigs";
+import { computeQuote } from "../pricing";
 import { translations, type Language } from "../i18n";
 
 type UploadStatus = "idle" | "uploading" | "success" | "error";
@@ -384,6 +385,23 @@ function BrokerModal({
                 </p>
               </div>
             )}
+
+            {brokerConfig.metricsEnabled && pricingMetrics && (() => {
+              const q = computeQuote(
+                pricingMetrics.total_sales_transactions,
+                pricingMetrics.total_sales_volume_eur,
+              );
+              return (
+                <div className="modal__copy" data-testid="quote">
+                  <h4>{t.quoteTitle}</h4>
+                  <p>{t.quoteTransactions} {q.transactions}</p>
+                  <p>{t.quoteAverage} {q.averageValueEur.toFixed(2)} EUR</p>
+                  <p>{t.quoteBase} {q.baseEur.toFixed(2)} EUR</p>
+                  <p>{t.quoteVariable} {q.variableEur.toFixed(2)} EUR</p>
+                  <p><strong>{t.quoteTotal} {q.totalEur.toFixed(2)} EUR</strong></p>
+                </div>
+              );
+            })()}
 
             <p className="muted">{t.supportDescription}</p>
 
