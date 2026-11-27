@@ -16,31 +16,31 @@ public class ReportRetentionTests
     public void Report_IsAvailableBeforeTtl()
     {
         var (s, t) = Create();
-        var id = s.Store([1]);
+        var id = s.Store([1], null);
         t.Advance(TimeSpan.FromMinutes(29));
-        Assert.NotNull(s.Retrieve(id));
+        Assert.NotNull(s.Consume(id, null));
     }
 
     [Fact]
     public void ExpiredReport_ReturnsNull()
     {
         var (s, t) = Create();
-        var id = s.Store([1]);
+        var id = s.Store([1], null);
         t.Advance(TimeSpan.FromMinutes(30));
-        Assert.Null(s.Retrieve(id));
+        Assert.Null(s.Consume(id, null));
     }
 
     [Fact]
     public void RemoveExpired_DeletesOnlyExpired()
     {
         var (s, t) = Create();
-        var old = s.Store([1]);
+        var old = s.Store([1], null);
         t.Advance(TimeSpan.FromMinutes(20));
-        var fresh = s.Store([2]);
+        var fresh = s.Store([2], null);
         t.Advance(TimeSpan.FromMinutes(11));
         Assert.Equal(1, s.RemoveExpired());
-        Assert.Null(s.Retrieve(old));
-        Assert.NotNull(s.Retrieve(fresh));
+        Assert.Null(s.Consume(old, null));
+        Assert.NotNull(s.Consume(fresh, null));
         Assert.Equal(0, s.RemoveExpired());
     }
 }
