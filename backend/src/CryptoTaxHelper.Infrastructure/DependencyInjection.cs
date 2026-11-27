@@ -11,7 +11,11 @@ public static class DependencyInjection
     {
         services.AddSingleton<IBrokerFileParser, CoinmotionCsvParser>();
         services.AddSingleton<IReportGenerator, PdfReportGenerator>();
-        services.AddSingleton<IReportStore, InMemoryReportStore>();
+        services.AddSingleton(new ReportRetentionOptions());
+        services.AddSingleton(sp => new InMemoryReportStore(
+            sp.GetRequiredService<ReportRetentionOptions>(), TimeProvider.System));
+        services.AddSingleton<IReportStore>(sp => sp.GetRequiredService<InMemoryReportStore>());
+        services.AddHostedService<ReportRetentionService>();
         return services;
     }
 }
