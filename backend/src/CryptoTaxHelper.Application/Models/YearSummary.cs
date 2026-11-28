@@ -12,8 +12,10 @@ public record YearSummary
     // Tax declaration breakdown (separated by profit/loss)
     public decimal ProfitSellVolume { get; set; }
     public decimal ProfitBuyVolume { get; set; }
-    public decimal ProfitFees { get; set; }
     public decimal LossSellVolume { get; set; }
     public decimal LossBuyVolume { get; set; }
-    public decimal LossFees { get; set; }
+
+    // Fees stated separately (owner decision #54); NOT included in cost or proceeds.
+    public decimal BuyFees { get; set; }
+    public decimal SellFees { get; set; }
 }

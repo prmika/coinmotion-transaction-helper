@@ -102,8 +102,8 @@ public class GoldenVectorTests
             {
                 sb.Append($"year={year} wins={E(y.Wins)} losses={E(y.Losses)} total={E(y.Total)} ")
                   .Append($"buyVol={E(y.TotalBuyVolume)} sellVol={E(y.TotalSellVolume)} ")
-                  .Append($"profSell={E(y.ProfitSellVolume)} profBuy={E(y.ProfitBuyVolume)} profFees={E(y.ProfitFees)} ")
-                  .Append($"lossSell={E(y.LossSellVolume)} lossBuy={E(y.LossBuyVolume)} lossFees={E(y.LossFees)}\n");
+                  .Append($"profSell={E(y.ProfitSellVolume)} profBuy={E(y.ProfitBuyVolume)} ")
+                  .Append($"lossSell={E(y.LossSellVolume)} lossBuy={E(y.LossBuyVolume)} buyFees={E(y.BuyFees)} sellFees={E(y.SellFees)}\n");
             }
             foreach (var t in data.Transactions)
             {
