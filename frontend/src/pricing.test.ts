@@ -9,17 +9,17 @@ test("200 x 10 EUR: variable below minimum -> total 5.00", () => {
   assert.equal(q.totalEur, 5);
 });
 
-test("200 x 100 EUR -> variable 2.00, total 6.00", () => {
+test("200 x 100 EUR -> variable 2.01, total 6.01", () => {
   const q = computeQuote(200, 20000);
-  assert.equal(q.variableEur, 2);
-  assert.equal(q.totalEur, 6);
+  assert.equal(q.variableEur, 2.01);
+  assert.equal(q.totalEur, 6.01);
   assert.equal(q.averageValueEur, 100);
 });
 
-test("100000 x 10 EUR -> variable ~7.40 (7.36 with alpha 0.000926)", () => {
+test("100000 x 10 EUR -> variable 7.40, total 11.40", () => {
   const q = computeQuote(100000, 1000000);
-  assert.ok(Math.abs(q.variableEur - 7.4) < 0.05, String(q.variableEur));
-  assert.ok(Math.abs(q.totalEur - 11.4) < 0.05, String(q.totalEur));
+  assert.equal(q.variableEur, 7.4);
+  assert.equal(q.totalEur, 11.4);
 });
 
 test("1 EUR minimum applies, including zero transactions", () => {

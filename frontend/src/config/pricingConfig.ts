@@ -2,6 +2,6 @@
 export const PRICING_CONFIG = {
   baseFeeEur: 4.0,
   minVariableEur: 1.0,
-  alpha: 0.000926,
+  alpha: 0.000932,
   exponent: 0.58,
 } as const;
