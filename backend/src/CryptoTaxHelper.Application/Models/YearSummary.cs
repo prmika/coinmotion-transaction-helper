@@ -9,6 +9,10 @@ public record YearSummary
     public double TotalBuyVolume { get; set; }
     public double TotalSellVolume { get; set; }
 
+    // Fees stated separately (EUR); not part of cost basis or proceeds (issue #54)
+    public double TotalBuyFees { get; set; }
+    public double TotalSellFees { get; set; }
+
     // Tax declaration breakdown (separated by profit/loss)
     public double ProfitSellVolume { get; set; }
     public double ProfitBuyVolume { get; set; }

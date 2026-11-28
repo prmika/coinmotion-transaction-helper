@@ -66,11 +66,15 @@ public class ReportService
                 if (tx.Type == TransactionType.Buy)
                 {
                     HandleBuy(fifo, tx);
+                    if (tx.FeeCurrency == "EUR")
+                        years[txYear].TotalBuyFees += (double)RoundMoney(tx.Fee);
                     processed.Add(ToProcessed(tx));
                 }
                 else if (tx.Type == TransactionType.Sell)
                 {
                     years[txYear].TotalSellVolume += tx.FiatAmount;
+                    if (tx.FeeCurrency == "EUR")
+                        years[txYear].TotalSellFees += (double)RoundMoney(tx.Fee);
                     processed.AddRange(HandleSell(fifo, years, tx, txYear));
                 }
                 else
@@ -233,8 +237,8 @@ public class ReportService
     private static void HandleBuy(FifoQueue fifo, NormalizedTransaction tx)
     {
         if (tx.CryptoAmount <= 0) return;
-        var acquisitionCost = tx.FiatAmount + (tx.FeeCurrency == "EUR" ? tx.Fee : 0.0);
-        var pricePerUnit = acquisitionCost / tx.CryptoAmount;
+        // Owner decision (#54): purchase fees are NOT part of acquisition cost.
+        var pricePerUnit = tx.FiatAmount / tx.CryptoAmount;
         fifo.AddPurchase(tx.CryptoAmount, pricePerUnit, tx.Time);
     }
 
@@ -268,7 +272,7 @@ public class ReportService
             if (feeEur > 0 && totalRevenue > 0)
                 lotFee = feeEur * (lotRevenue / totalRevenue);
 
-            var lotProfitLoss = lotRevenue - lotFee - lotCostBasisUsed;
+            var lotProfitLoss = lotRevenue - lotCostBasisUsed; // sell fee reported separately, not deducted (#54)
             var roundedRevenue = RoundMoney(lotRevenue);
             var roundedCostBasis = RoundMoney(lotCostBasis);
             var roundedAssumedCost = RoundMoney(lotAssumedCost);

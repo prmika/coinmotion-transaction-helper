@@ -3,8 +3,8 @@
 The report service uses **FIFO lots** per cryptocurrency. See
 [`COST_CALCULATION.md`](../../COST_CALCULATION.md) for the authoritative source.
 
-- **Fees (EUR).** Purchase fees are added to the fiat acquisition cost of the purchased lot. Selling fees are allocated across consumed lots in proportion to their gross EUR proceeds and reduce each lot's net profit or loss.
-- **Non-EUR fees.** Fees in currencies other than EUR are retained in the transaction data but are **not** converted or included in the calculation.
+- **Fees (EUR) — stated separately (owner decision, #54).** Purchase fees are **not** added to acquisition cost and sale fees are **not** deducted from proceeds or profit/loss. They are entered separately in OmaVero, and the PDF report states total buy fees and sell fees per year.
+- **Non-EUR fees.** Fees in currencies other than EUR are retained in the transaction data but are **not** converted or stated in the fee totals.
 - **Deemed cost.** The selected cost basis for a lot is the larger of its FIFO acquisition cost and the applicable deemed cost:
   - **20%** of proceeds for holdings under 3,650 days;
   - **40%** at or above 3,650 days.

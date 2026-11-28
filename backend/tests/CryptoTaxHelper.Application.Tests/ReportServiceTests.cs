@@ -272,7 +272,7 @@ public class ReportServiceTests
     }
 
     [Fact]
-    public void ProcessTransactions_IncludesEurBuyAndSellFeesInProfitLoss()
+    public void ProcessTransactions_ReportsFeesSeparatelyAndDoesNotFoldIntoCostOrProceeds()
     {
         var transactions = new List<NormalizedTransaction>
         {
@@ -281,10 +281,14 @@ public class ReportServiceTests
         };
         var report = ReportService.ProcessTransactions(transactions);
         var sell = report.Currencies["BTC"].Transactions.Single(t => t.Type == TransactionType.Sell);
-        sell.CostBasis.Should().Be(90);
+        sell.CostBasis.Should().Be(80);      // buy fee 10 not in cost
+        sell.EurAmount.Should().Be(100);     // sell fee 5 not deducted from proceeds
         sell.Fee.Should().Be(5);
-        sell.ProfitLoss.Should().Be(5);
-        report.Currencies["BTC"].Years["2024"].Total.Should().Be(5);
+        sell.ProfitLoss.Should().Be(20);     // 100 - 80
+        var year = report.Currencies["BTC"].Years["2024"];
+        year.Total.Should().Be(20);
+        year.TotalBuyFees.Should().Be(10);
+        year.TotalSellFees.Should().Be(5);
     }
 
     [Fact]

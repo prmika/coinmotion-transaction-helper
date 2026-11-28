@@ -138,6 +138,8 @@ public class PdfReportGenerator : IReportGenerator
                             columns.RelativeColumn(2);
                             columns.RelativeColumn(2);
                             columns.RelativeColumn(2);
+                            columns.RelativeColumn(2);
+                            columns.RelativeColumn(2);
                         });
 
                         table.Header(header =>
@@ -148,6 +150,8 @@ public class PdfReportGenerator : IReportGenerator
                             header.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Net (EUR)").Bold().FontSize(8);
                             header.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Total Buy Volume (EUR)").Bold().FontSize(8);
                             header.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Total Sell Volume (EUR)").Bold().FontSize(8);
+                            header.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Buy Fees (EUR)").Bold().FontSize(8);
+                            header.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Sell Fees (EUR)").Bold().FontSize(8);
                         });
 
                         foreach (var (year, summary) in data.Years.OrderBy(y => y.Key))
@@ -158,9 +162,11 @@ public class PdfReportGenerator : IReportGenerator
                             table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(3).Text($"{summary.Total:F2}").FontSize(8);
                             table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(3).Text($"{summary.TotalBuyVolume:F2}").FontSize(8);
                             table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(3).Text($"{summary.TotalSellVolume:F2}").FontSize(8);
+                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(3).Text($"{summary.TotalBuyFees:F2}").FontSize(8);
+                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(3).Text($"{summary.TotalSellFees:F2}").FontSize(8);
                         }
                     });
-                    col.Item().Text("* Luvuista on vähennetty mahdolliset osto- ja myyntikulut. / The figures have been reduced by possible purchase and sale fees.").FontSize(7).Italic();
+                    col.Item().Text("* Osto- ja myyntikuluja ei ole sisällytetty hankintamenoon eikä luovutushintaan; ne on ilmoitettu erikseen (Buy Fees / Sell Fees) ja ne syötetään OmaVerossa erikseen. / Purchase and sale fees are not included in acquisition cost or sale proceeds; they are stated separately (Buy Fees / Sell Fees) and entered separately in OmaVero.").FontSize(7).Italic();
 
                     // Tax declaration table
                     col.Item().Text("Tax Declaration / Veroilmoitus").FontSize(14).Bold();
@@ -183,7 +189,7 @@ public class PdfReportGenerator : IReportGenerator
                             header.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Category").Bold().FontSize(8);
                             header.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Sell Revenue (EUR)").Bold().FontSize(8);
                             header.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Acquisition Cost (EUR)").Bold().FontSize(8);
-                            header.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Selling Fees (EUR)").Bold().FontSize(8);
+                            header.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Sell Fees (EUR, not deducted)").Bold().FontSize(8);
                             header.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Profit/Loss (EUR)").Bold().FontSize(8);
                         });
 
@@ -247,7 +253,7 @@ public class PdfReportGenerator : IReportGenerator
                             table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(2).Text(tx.RemainingQuantity.HasValue ? $"{tx.RemainingQuantity:G}" : "-").FontSize(7);
                         }
                     });
-                    col.Item().Text("** Voitto/tappio on laskettu Amount € - Cost Basis Used - Selling fee €. / Profit/loss is calculated as Amount € - Cost Basis Used - Selling fee €.").FontSize(7).Italic();
+                    col.Item().Text("** Voitto/tappio on laskettu Amount € - Cost Basis Used (kuluja ei vähennetä). / Profit/loss is calculated as Amount € - Cost Basis Used (fees are not deducted).").FontSize(7).Italic();
 
                     // Disclaimers
                     col.Item().PaddingTop(20).Text("Disclaimer").FontSize(14).Bold();
