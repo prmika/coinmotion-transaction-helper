@@ -895,3 +895,13 @@ button.primary:not(:disabled):hover {
     align-items: flex-start;
   }
 }
+
+.faq__item {
+  border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+  padding: 0.7rem 0;
+}
+
+.faq__item summary {
+  cursor: pointer;
+  font-weight: 600;
+}
