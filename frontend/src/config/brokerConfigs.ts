@@ -1,3 +1,5 @@
+import coinmotionHelpGif from "../assets/coinmotion_help.gif";
+
 export type BrokerId = "coinmotion" | "binance"; // Union type for future brokers: "coinmotion" | "binance" | "kraken"
 
 export interface BrokerConfig {
@@ -19,7 +21,7 @@ export const BROKERS: Record<BrokerId, BrokerConfig> = {
     fileType: ".csv",
     hasYearSelection: true,
     hasTutorialVideo: true,
-    videoAssetPath: "/src/assets/coinmotion_help.gif",
+    videoAssetPath: coinmotionHelpGif,
     metricsEnabled: true,
   },
   binance: {
