@@ -300,7 +300,12 @@ public class ReportServiceTests
         };
         var report = ReportService.ProcessTransactions(transactions);
         QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
-        var zip = await new CryptoTaxHelper.Infrastructure.Reports.PdfReportGenerator().GeneratePdfZipAsync(report);
+        // The generator formats numbers with the current culture; pin it so the test is host-independent.
+        var previousCulture = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
+        byte[] zip;
+        try { zip = await new CryptoTaxHelper.Infrastructure.Reports.PdfReportGenerator().GeneratePdfZipAsync(report); }
+        finally { System.Globalization.CultureInfo.CurrentCulture = previousCulture; }
 
         using var archive = new System.IO.Compression.ZipArchive(new MemoryStream(zip));
         using var pdfStream = archive.GetEntry("BTC_report.pdf")!.Open();
@@ -310,9 +315,9 @@ public class ReportServiceTests
         var text = string.Join(" ", doc.GetPages().SelectMany(p => p.GetWords()).Select(w => w.Text));
 
         text.Should().Contain("Buy Fees (EUR)").And.Contain("Sell Fees (EUR)");
-        text.Should().Contain("80,00 100,00 12,34 5,67");   // buy vol, sell vol, buy fees, sell fees
+        text.Should().Contain("80.00 100.00 12.34 5.67");   // buy vol, sell vol, buy fees, sell fees
         // gain 100 - 80 = 20: fees not folded into cost basis or proceeds
-        text.Should().NotContain("92,34").And.NotContain("94,33").And.NotContain("14,33");
+        text.Should().NotContain("92.34").And.NotContain("94.33").And.NotContain("14.33");
     }
 
     [Fact]
