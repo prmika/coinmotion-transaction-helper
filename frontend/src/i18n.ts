@@ -2,6 +2,23 @@ export type Language = "fi" | "en";
 
 export const translations = {
   fi: {
+    feedback: {
+      title: "Lähetä palautetta",
+      privacyNote:
+        "Tiliä ei tarvita. Älä liitä viestiin CSV-sisältöä, tapahtumatietoja tai muita taloudellisia tietoja. Vain tämä lomake lähetetään, ei tiedostojasi tai raporttejasi.",
+      categoryLabel: "Tyyppi",
+      categories: { bug: "Virhe", feature: "Ominaisuustoive", general: "Yleinen" },
+      messageLabel: "Viesti",
+      emailLabel: "Sähköposti (valinnainen, vain jos haluat vastauksen)",
+      submit: "Lähetä palaute",
+      status: {
+        sent: "Kiitos, palautteesi lähetettiin.",
+        error: "Lähetys epäonnistui. Yritä myöhemmin uudelleen.",
+        rateLimited: "Liian monta viestiä. Yritä myöhemmin uudelleen.",
+        rejected:
+          "Viestiä ei hyväksytty. Tarkista kentät ja poista CSV- tai tapahtumatiedot.",
+      },
+    },
     app: {
       testNotice: {
         title: "Testiversio",
@@ -117,6 +134,23 @@ export const translations = {
     },
   },
   en: {
+    feedback: {
+      title: "Send feedback",
+      privacyNote:
+        "No account needed. Do not include CSV content, transaction data or other financial information. Only this form is sent, never your files or reports.",
+      categoryLabel: "Type",
+      categories: { bug: "Bug", feature: "Feature request", general: "General" },
+      messageLabel: "Message",
+      emailLabel: "Email (optional, only if you want a reply)",
+      submit: "Send feedback",
+      status: {
+        sent: "Thank you, your feedback was sent.",
+        error: "Sending failed. Please try again later.",
+        rateLimited: "Too many messages sent. Please try again later.",
+        rejected:
+          "The message was not accepted. Check the fields and remove any CSV or transaction data.",
+      },
+    },
     app: {
       testNotice: {
         title: "Test version",

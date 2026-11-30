@@ -6,8 +6,8 @@ test('home page renders with Finnish default and switches to English', async ({ 
   const heading = page.getByRole('heading', { level: 1 })
   await expect(heading).toHaveText('Kryptoveroraportit')
 
-  const fi = page.getByRole('button', { name: 'FI' })
-  const en = page.getByRole('button', { name: 'EN' })
+  const fi = page.getByRole('button', { name: 'FI', exact: true })
+  const en = page.getByRole('button', { name: 'EN', exact: true })
   await expect(fi).toHaveClass(/active/)
 
   await en.click()

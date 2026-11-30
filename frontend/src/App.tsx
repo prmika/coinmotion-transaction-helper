@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import "./App.css";
 import { getFaqItems } from "./faq.ts";
 import BrokerModal from "./components/BrokerModal";
+import FeedbackForm from "./components/FeedbackForm";
 import { translations, type Language } from "./i18n";
 import { BROKERS, type BrokerId } from "./config/brokerConfigs";
 import {
@@ -263,6 +264,10 @@ function App() {
           <p className="welcome__footnote">{t.app.welcomeFootnote}</p>
         </main>
       )}
+
+      <div className="app__feedback">
+        <FeedbackForm apiBaseUrl={apiBaseUrl} language={language} />
+      </div>
 
       <BrokerModal
         isOpen={activeBrokerId !== null}

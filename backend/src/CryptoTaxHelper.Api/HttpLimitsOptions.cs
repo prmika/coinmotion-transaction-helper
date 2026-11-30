@@ -21,6 +21,7 @@ public sealed class RateLimitsOptions
 {
     public RateLimitRule GenerateReport { get; set; } = new() { PermitLimit = 20, WindowSeconds = 60 };
     public RateLimitRule DownloadReport { get; set; } = new() { PermitLimit = 60, WindowSeconds = 60 };
+    public RateLimitRule Feedback { get; set; } = new() { PermitLimit = 5, WindowSeconds = 3600 };
 }
 
 public sealed class RateLimitRule

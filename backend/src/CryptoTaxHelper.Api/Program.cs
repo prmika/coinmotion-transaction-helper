@@ -21,6 +21,8 @@ if (retention.Ttl <= TimeSpan.Zero || retention.SweepInterval <= TimeSpan.Zero)
     throw new InvalidOperationException("ReportRetention:Ttl and ReportRetention:SweepInterval must be positive.");
 builder.Services.AddInfrastructure(retention);
 builder.Services.AddScoped<ReportService>();
+builder.Services.Configure<CryptoTaxHelper.Infrastructure.FeedbackStorageOptions>(builder.Configuration.GetSection("Feedback"));
+builder.Services.AddSingleton<CryptoTaxHelper.Application.Interfaces.IFeedbackStore, CryptoTaxHelper.Infrastructure.FileFeedbackStore>();
 
 // HTTP boundary limits (upload size, rate limits). See HttpLimitsOptions.
 // HTTP boundary limits (upload size, rate limits). See HttpLimitsOptions.
@@ -56,6 +58,11 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy(ReportEndpoints.DownloadRateLimitPolicy, context =>
     {
         var rule = context.RequestServices.GetRequiredService<IOptions<HttpLimitsOptions>>().Value.RateLimits.DownloadReport;
+        return RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => ToWindowOptions(rule));
+    });
+    options.AddPolicy(FeedbackEndpoints.RateLimitPolicy, context =>
+    {
+        var rule = context.RequestServices.GetRequiredService<IOptions<HttpLimitsOptions>>().Value.RateLimits.Feedback;
         return RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => ToWindowOptions(rule));
     });
 });
@@ -108,6 +115,7 @@ app.UseAuthorization();
 
 // Map endpoints
 app.MapReportEndpoints();
+app.MapFeedbackEndpoints();
 
 app.Run();
 
