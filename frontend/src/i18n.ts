@@ -38,7 +38,7 @@ export const translations = {
       coinmotionDescription: "CSV-tuonti",
       available: "Saatavilla",
       moreBrokers: "Lisää välittäjiä tulossa",
-      planned: "",
+      planned: "Suunnitteilla",
       howItWorks: "Käyttöohje",
       steps: [
         "Vie välittäjän tapahtumat CSV-tiedostoon.",
