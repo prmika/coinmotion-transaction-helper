@@ -41,6 +41,9 @@ public static class ReportEndpoints
 
         // Read the multipart body. Kestrel's body cap (see Program.cs) rejects oversize chunked bodies
         // with BadHttpRequestException(413) during the read; the multipart reader spools large parts to disk.
+        if (!request.HasFormContentType)
+            return Results.BadRequest(new { code = "invalid_content_type", detail = "Send the file as multipart/form-data." });
+
         IFormCollection form;
         try
         {
