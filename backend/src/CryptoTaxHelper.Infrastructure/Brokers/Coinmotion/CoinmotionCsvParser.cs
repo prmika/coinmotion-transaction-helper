@@ -40,6 +40,10 @@ public class CoinmotionCsvParser : IBrokerFileParser
                 var fromCurrency = GetField(fields, headerIndex, "fromCurrency").Trim().ToUpperInvariant();
                 var toCurrency = GetField(fields, headerIndex, "toCurrency").Trim().ToUpperInvariant();
                 var type = GetField(fields, headerIndex, "type").Trim().ToLowerInvariant();
+
+                if (type is "deposit" or "withdrawal")
+                    continue;
+
                 var eurAmount = ParseDecimal(GetField(fields, headerIndex, "eurAmount"));
                 var rawCryptoAmount = GetField(fields, headerIndex, "cryptoAmount").Trim();
                 var cryptoAmount = ParseDecimal(rawCryptoAmount);
@@ -48,8 +52,8 @@ public class CoinmotionCsvParser : IBrokerFileParser
                 var feeCurrency = GetField(fields, headerIndex, "feeCurrency").Trim().ToUpperInvariant();
                 var time = DateTimeOffset.Parse(GetField(fields, headerIndex, "time"), CultureInfo.InvariantCulture);
 
-                if (type is "deposit" or "withdrawal")
-                    continue;
+                if (eurAmount < 0 || cryptoAmount < 0)
+                    throw new FormatException("Negative amount.");
 
                 NormalizedTransaction tx;
 
