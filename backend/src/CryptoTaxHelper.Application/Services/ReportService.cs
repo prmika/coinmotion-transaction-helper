@@ -164,7 +164,7 @@ public class ReportService
             filtered[currency] = new CurrencyReport
             {
                 Years = new Dictionary<string, YearSummary> { [yearStr] = data.Years[yearStr] },
-                Transactions = data.Transactions
+                Transactions = data.Transactions.Where(t => t.Time.Year == year).ToList()
             };
         }
 
