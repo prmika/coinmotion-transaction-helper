@@ -3,11 +3,22 @@ export type Language = "fi" | "en";
 export const translations = {
   fi: {
     app: {
+      testNotice: {
+        title: "Testiversio",
+        items: [
+          "Tämä palvelu on testiversio.",
+          "Palvelu ei peri maksua.",
+          "Tulokset eivät ole veroneuvontaa.",
+          "Tarkista tulokset lähdetietoja vasten ennen käyttöä.",
+        ],
+      },
       title: "Kryptoveroraportit",
       subtitle:
         "Luo luovutusvoittolaskelmat valitsemasi välittäjän tapahtumatiedoista.",
       brandEyebrow: "RAPORTOINTITYÖKALU",
       languageLabel: "Kieli",
+      faqLink: "UKK",
+      faqTitle: "Usein kysytyt kysymykset",
       accountLabel: "Tili",
       signedIn: "Kirjautuneena",
       logIn: "Kirjaudu sisään",
@@ -56,6 +67,12 @@ export const translations = {
       transactionsProcessed: "Käsitellyt tapahtumat:",
       totalSalesVolume: "Myyntivolyymi:",
       totalProfitLoss: "Voitto/tappio:",
+      quoteTitle: "Hinta-arvio",
+      quoteTransactions: "Tapahtumia (n):",
+      quoteAverage: "Keskiarvo / tapahtuma:",
+      quoteBase: "Perusmaksu:",
+      quoteVariable: "Muuttuva osa (väh. 1 €):",
+      quoteTotal: "Yhteensä:",
       download: "Lataa zip",
       donateTitle: "Tue",
       donateDescription:
@@ -101,11 +118,22 @@ export const translations = {
   },
   en: {
     app: {
+      testNotice: {
+        title: "Test version",
+        items: [
+          "This service is a test version.",
+          "No payment is collected.",
+          "Results are not tax advice.",
+          "Check the results against your source data before relying on them.",
+        ],
+      },
       title: "Crypto Tax Reports",
       subtitle:
         "Generate capital gains reports from your broker transaction statements.",
       brandEyebrow: "REPORTING TOOL",
       languageLabel: "Language",
+      faqLink: "FAQ",
+      faqTitle: "Frequently asked questions",
       accountLabel: "Account",
       signedIn: "Signed in",
       logIn: "Log in",
@@ -154,6 +182,12 @@ export const translations = {
       transactionsProcessed: "Transactions processed:",
       totalSalesVolume: "Total sales volume:",
       totalProfitLoss: "Total profit/loss:",
+      quoteTitle: "Quote",
+      quoteTransactions: "Transactions (n):",
+      quoteAverage: "Average value / transaction:",
+      quoteBase: "Base fee:",
+      quoteVariable: "Variable part (min 1 €):",
+      quoteTotal: "Total:",
       download: "Download zip",
       donateTitle: "Support the developer",
       donateDescription:

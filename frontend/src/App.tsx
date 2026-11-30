@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import "./App.css";
+import { getFaqItems } from "./faq.ts";
 import BrokerModal from "./components/BrokerModal";
 import { translations, type Language } from "./i18n";
 import { BROKERS, type BrokerId } from "./config/brokerConfigs";
@@ -14,6 +15,7 @@ import {
 
 function App() {
   const [activeBrokerId, setActiveBrokerId] = useState<BrokerId | null>(null);
+  const [showFaq, setShowFaq] = useState(false);
   const [language, setLanguage] = useState<Language>("fi");
   const [accessToken, setAccessToken] = useState<string | null>(
     getAccessToken(),
@@ -60,6 +62,14 @@ function App() {
 
   return (
     <div className="app">
+      <aside className="test-notice" role="note" data-testid="test-notice">
+        <strong>{t.app.testNotice.title}</strong>
+        <ul>
+          {t.app.testNotice.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </aside>
       <header className="app__header">
         <div className="app__brand">
           <span className="app__brand-mark" aria-hidden="true">
@@ -93,6 +103,14 @@ function App() {
               EN
             </button>
           </div>
+          <button
+            type="button"
+            className="header-login"
+            aria-pressed={showFaq}
+            onClick={() => setShowFaq((v) => !v)}
+          >
+            {t.app.faqLink}
+          </button>
           {accessToken ? (
             <details className="account-menu">
               <summary className="account-menu__trigger">
@@ -137,7 +155,19 @@ function App() {
         </p>
       )}
 
-      {accessToken ? (
+      {showFaq ? (
+        <main className="app__main" aria-labelledby="faq-title">
+          <section className="section faq">
+            <h2 id="faq-title">{t.app.faqTitle}</h2>
+            {getFaqItems(language).map((item) => (
+              <details key={item.id} className="faq__item">
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </section>
+        </main>
+      ) : accessToken ? (
         <main className="app__main app__main--dashboard">
           <div className="dashboard-intro">
             <p className="app__eyebrow">{t.app.dashboardEyebrow}</p>
