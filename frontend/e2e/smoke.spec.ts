@@ -15,6 +15,22 @@ test('home page renders with Finnish default and switches to English', async ({ 
   await expect(en).toHaveClass(/active/)
 })
 
+test('test-version notice is visible in both languages', async ({ page }) => {
+  await page.goto('/')
+  const notice = page.getByTestId('test-notice')
+  await expect(notice).toBeVisible()
+  await expect(notice).toContainText('testiversio')
+  await expect(notice).toContainText('ei peri maksua')
+  await expect(notice).toContainText('eivät ole veroneuvontaa')
+  await expect(notice).toContainText('lähdetietoja vasten')
+
+  await page.getByRole('button', { name: 'EN' }).click()
+  await expect(notice).toContainText('test version')
+  await expect(notice).toContainText('No payment is collected')
+  await expect(notice).toContainText('not tax advice')
+  await expect(notice).toContainText('against your source data')
+})
+
 test.fixme('favicon no longer points at the Vite starter asset', async ({ page }) => {
   await page.goto('/')
   const icon = page.locator('link[rel="icon"]')
