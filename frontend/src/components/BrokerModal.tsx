@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatEur } from "../format";
 import type { ChangeEvent, FormEvent } from "react";
 import type { BrokerConfig } from "../config/brokerConfigs";
 import { computeQuote } from "../pricing";
@@ -391,11 +392,11 @@ function BrokerModal({
                 </p>
                 <p>
                   {t.totalSalesVolume}{" "}
-                  {pricingMetrics.total_sales_volume_eur.toFixed(2)} EUR
+                  {formatEur(pricingMetrics.total_sales_volume_eur, language)}
                 </p>
                 <p>
                   {t.totalProfitLoss}{" "}
-                  {pricingMetrics.total_profit_loss_eur.toFixed(2)} EUR
+                  {formatEur(pricingMetrics.total_profit_loss_eur, language)}
                 </p>
               </div>
             )}
@@ -409,10 +410,10 @@ function BrokerModal({
                 <div className="modal__copy" data-testid="quote">
                   <h4>{t.quoteTitle}</h4>
                   <p>{t.quoteTransactions} {q.transactions}</p>
-                  <p>{t.quoteAverage} {q.averageValueEur.toFixed(2)} EUR</p>
-                  <p>{t.quoteBase} {q.baseEur.toFixed(2)} EUR</p>
-                  <p>{t.quoteVariable} {q.variableEur.toFixed(2)} EUR</p>
-                  <p><strong>{t.quoteTotal} {q.totalEur.toFixed(2)} EUR</strong></p>
+                  <p>{t.quoteAverage} {formatEur(q.averageValueEur, language)}</p>
+                  <p>{t.quoteBase} {formatEur(q.baseEur, language)}</p>
+                  <p>{t.quoteVariable} {formatEur(q.variableEur, language)}</p>
+                  <p><strong>{t.quoteTotal} {formatEur(q.totalEur, language)}</strong></p>
                 </div>
               );
             })()}

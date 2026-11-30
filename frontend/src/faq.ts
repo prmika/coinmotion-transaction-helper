@@ -1,3 +1,4 @@
+import { formatEur } from "./format.ts";
 import { PRICING_CONFIG } from "./config/pricingConfig.ts";
 
 export type FaqLanguage = "fi" | "en";
@@ -6,11 +7,7 @@ export type FaqItem = { id: string; question: string; answer: string };
 // Mirrors backend ReportRetention:Ttl default (appsettings.json). Informational only.
 export const REPORT_TTL_MINUTES = 30;
 
-const eur = (v: number, lang: FaqLanguage) =>
-  new Intl.NumberFormat(lang === "fi" ? "fi-FI" : "en-FI", {
-    style: "currency",
-    currency: "EUR",
-  }).format(v);
+const eur = formatEur;
 
 /** FAQ content. Pricing numbers come from PRICING_CONFIG (same as the quote). */
 export function getFaqItems(
