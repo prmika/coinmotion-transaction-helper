@@ -106,6 +106,9 @@ export const translations = {
           "Lataus epäonnistui. Raportti on saattanut vanhentua. Luo uusi raportti.",
         reconciliation:
           "Tietomäärän täsmäytys ei täsmää. Tarkista alkuperäinen Coinmotion-vienti ja muut lompakot tai pörssit. Älä lisää keinotekoista nollariviä.",
+        deficitLine:
+          "{asset}: saatavilla {available}, tarvitaan {requested}, erotus {difference} (rivi {row}, {time})",
+        deficitUnknownRow: "?",
       },
       enlargeVideo: "Klikkaa suurentaaksesi",
       close: "Sulje",
@@ -238,6 +241,9 @@ export const translations = {
           "Download failed. Report may have expired. Generate again.",
         reconciliation:
           "Inventory reconciliation failed. Check the original Coinmotion export and other wallets or exchanges. Do not add an artificial zero-cost row.",
+        deficitLine:
+          "{asset}: {available} available, {requested} requested, difference {difference} (row {row}, {time})",
+        deficitUnknownRow: "?",
       },
       enlargeVideo: "Click to enlarge",
       close: "Close",
