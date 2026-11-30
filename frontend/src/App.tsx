@@ -62,6 +62,14 @@ function App() {
 
   return (
     <div className="app">
+      <aside className="test-notice" role="note" data-testid="test-notice">
+        <strong>{t.app.testNotice.title}</strong>
+        <ul>
+          {t.app.testNotice.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </aside>
       <header className="app__header">
         <div className="app__brand">
           <span className="app__brand-mark" aria-hidden="true">
