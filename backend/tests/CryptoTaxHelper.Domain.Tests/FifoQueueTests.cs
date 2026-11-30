@@ -112,19 +112,21 @@ public class FifoQueueTests
         result.ConsumedLots.Should().HaveCount(2);
     }
 
-    // Boundary of the CURRENT rule: 3650 fixed days (>=), not ten calendar years.
-    // Whether the rule should be calendar years is an open owner decision (#82).
+    // Owner's rule (#82): long holding = ten calendar years (purchase timestamp + 10 years, >=).
     [Theory]
-    [InlineData(3649, 0.2)]
-    [InlineData(3650, 0.4)]
-    [InlineData(3651, 0.4)]
-    public void CalculateCogs_LongHoldingBoundary_UsesFixedDayThreshold(int heldDays, double expectedRate)
+    [InlineData("2010-01-01T10:00:00+00:00", "2019-12-31T10:00:00+00:00", 0.2)] // day before
+    [InlineData("2010-01-01T10:00:00+00:00", "2020-01-01T09:59:59+00:00", 0.2)] // 1 s before
+    [InlineData("2010-01-01T10:00:00+00:00", "2020-01-01T10:00:00+00:00", 0.4)] // boundary
+    [InlineData("2010-01-01T10:00:00+00:00", "2020-01-02T10:00:00+00:00", 0.4)] // day after
+    [InlineData("2012-02-29T10:00:00+00:00", "2022-02-27T10:00:00+00:00", 0.2)] // leap-day purchase, before
+    [InlineData("2012-02-29T10:00:00+00:00", "2022-02-28T10:00:00+00:00", 0.4)] // leap-day purchase, boundary = 28 Feb
+    [InlineData("2010-01-01T10:00:00+00:00", "2019-12-30T10:00:00+00:00", 0.2)] // 3650 days (old rule) is NOT enough: 2010-01-01 + 3650d = 2019-12-30
+    public void CalculateCogs_LongHoldingBoundary_UsesTenCalendarYearThreshold(string buyTime, string sellTime, double expectedRate)
     {
-        var buy = Ts("2010-01-01T10:00:00+00:00");
         var fifo = new FifoQueue();
-        fifo.AddPurchase(1.0m, 1.0m, buy);
+        fifo.AddPurchase(1.0m, 1.0m, Ts(buyTime));
 
-        var result = fifo.CalculateCogs(1.0m, buy.AddDays(heldDays), 100.0m);
+        var result = fifo.CalculateCogs(1.0m, Ts(sellTime), 100.0m);
 
         var expected = 100.0m * (decimal)expectedRate;
         result.AssumedCost.Should().BeInRange(expected - Constants.Epsilon, expected + Constants.Epsilon);

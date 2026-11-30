@@ -63,7 +63,7 @@ F5 in VS Code with the `.NET Core Launch (web)` config. Requires C# Dev Kit exte
 ### FIFO Behavior
 
 - `Constants.Epsilon` (1e-13) for floating-point comparisons
-- Holding period ≥ 3650 days → 40% assumed cost rate, otherwise 20%
+- Holding period ≥ ten calendar years → 40% assumed cost rate, otherwise 20%
 - Throws `InsufficientInventoryException` if inventory insufficient
 - Returns `ConsumedLot` list showing which purchase lots were used
 - Cost basis method: higher of actual FIFO cost vs assumed cost is used

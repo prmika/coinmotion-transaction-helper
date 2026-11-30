@@ -28,7 +28,7 @@ currency:**
 ## FIFO behavior
 
 - Floating-point comparisons use `Constants.Epsilon` (1e-13).
-- Holding period **≥ 3650 days** → 40% assumed cost rate, otherwise 20%.
+- Holding period **≥ ten calendar years** (purchase timestamp + 10 years; a 29 Feb purchase reaches ten years on 28 Feb) → 40% assumed cost rate, otherwise 20%.
 - Throws `InsufficientInventoryException` when inventory is insufficient.
 - Returns a `ConsumedLot` list showing which purchase lots were used.
 - Cost basis = **higher of** actual FIFO cost vs. assumed cost.

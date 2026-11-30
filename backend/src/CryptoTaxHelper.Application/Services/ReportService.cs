@@ -247,8 +247,7 @@ public class ReportService
         {
             var lotRevenue = lot.Quantity * pricePerUnit;
             var lotCostBasis = lot.Quantity * lot.PricePerUnit;
-            var heldDays = (tx.Time - lot.PurchaseTime).TotalDays;
-            var lotAssumedCost = lotRevenue * (heldDays >= Constants.LongHoldingPeriodDays
+            var lotAssumedCost = lotRevenue * (HoldingPeriod.IsLongHolding(lot.PurchaseTime, tx.Time)
                 ? Constants.LongHoldingAssumedRate
                 : Constants.ShortHoldingAssumedRate);
             var lotCostBasisUsed = Math.Max(lotCostBasis, lotAssumedCost);
