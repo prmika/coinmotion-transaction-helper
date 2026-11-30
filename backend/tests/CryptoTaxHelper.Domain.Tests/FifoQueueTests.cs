@@ -122,11 +122,12 @@ public class FifoQueueTests
     {
         var buy = Ts("2010-01-01T10:00:00+00:00");
         var fifo = new FifoQueue();
-        fifo.AddPurchase(1.0, 1.0, buy);
+        fifo.AddPurchase(1.0m, 1.0m, buy);
 
-        var result = fifo.CalculateCogs(1.0, buy.AddDays(heldDays), 100.0);
+        var result = fifo.CalculateCogs(1.0m, buy.AddDays(heldDays), 100.0m);
 
-        result.AssumedCost.Should().BeApproximately(100.0 * expectedRate, Constants.Epsilon);
+        var expected = 100.0m * (decimal)expectedRate;
+        result.AssumedCost.Should().BeInRange(expected - Constants.Epsilon, expected + Constants.Epsilon);
     }
 
     [Fact]
