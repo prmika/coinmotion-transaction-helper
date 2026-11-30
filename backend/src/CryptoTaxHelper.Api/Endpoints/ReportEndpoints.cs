@@ -9,7 +9,6 @@ namespace CryptoTaxHelper.Api.Endpoints;
 
 public static class ReportEndpoints
 {
-    private const string ReportProcessingError = "Unable to process the uploaded file.";
     public const string GenerateRateLimitPolicy = "report-generate";
     public const string DownloadRateLimitPolicy = "report-download";
 
@@ -53,16 +52,16 @@ public static class ReportEndpoints
         }
         catch (Exception ex) when (ex is InvalidDataException or IOException)
         {
-            logger.LogWarning(ex, "The uploaded multipart body could not be read.");
-            return Results.BadRequest(new { detail = ReportProcessingError });
+            logger.LogWarning("Report generation rejected: unreadable multipart body (code={Code}, exceptionType={ExceptionType})", "upload_unreadable", ex.GetType().Name);
+            return Results.BadRequest(new { code = "upload_unreadable", detail = "The uploaded file could not be read." });
         }
 
         var file = form.Files.GetFile("file");
         if (file is null || !file.FileName.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
-            return Results.BadRequest(new { detail = "Upload a .csv file" });
+            return Results.BadRequest(new { code = "invalid_file_type", detail = "Upload a .csv file" });
 
         if (file.Length == 0)
-            return Results.BadRequest(new { detail = "File is empty" });
+            return Results.BadRequest(new { code = "empty_file", detail = "File is empty" });
 
         if (file.Length > maxBytes)
             return UploadTooLarge(maxBytes);
@@ -89,7 +88,7 @@ public static class ReportEndpoints
             var transactions = await parser.ParseAsync(stream, ct);
 
             if (transactions.Count == 0)
-                return Results.BadRequest(new { detail = "No valid transactions found in CSV" });
+                return Results.BadRequest(new { code = "no_transactions", detail = "No valid transactions found in CSV" });
 
             var report = ReportService.ProcessTransactions(transactions);
 
@@ -110,7 +109,7 @@ public static class ReportEndpoints
             {
                 report = ReportService.FilterByYear(report, year.Value);
                 if (report.Currencies.Count == 0)
-                    return Results.BadRequest(new { detail = $"No report data found for year {year}." });
+                    return Results.BadRequest(new { code = "no_data_for_year", detail = "No report data found for the requested year." });
             }
 
             var metrics = ReportService.CalculateMetrics(report);
@@ -128,15 +127,16 @@ public static class ReportEndpoints
                 }
             });
         }
-        catch (FormatException ex)
+        catch (FormatException)
         {
-            logger.LogWarning(ex, "The uploaded report file could not be parsed.");
-            return Results.BadRequest(new { detail = ReportProcessingError });
+            // Log operational metadata only: never exception messages or CSV content.
+            logger.LogWarning("Report generation rejected: malformed CSV (code={Code}, size={Size})", "malformed_csv", file.Length);
+            return Results.BadRequest(new { code = "malformed_csv", detail = "The CSV file could not be parsed. Check the file is an unmodified Coinmotion export." });
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogError(ex, "Report generation failed.");
-            return Results.BadRequest(new { detail = ReportProcessingError });
+            logger.LogError("Report generation failed (code={Code}, exceptionType={ExceptionType})", "report_generation_failed", ex.GetType().Name);
+            return Results.Json(new { code = "report_generation_failed", detail = "Report generation failed." }, statusCode: 500);
         }
     }
 
@@ -157,7 +157,7 @@ public static class ReportEndpoints
         var ownerId = OwnerIdOrNull(user);
         var data = reportService.ConsumeReport(reportId, ownerId);
         if (data is null)
-            return Results.NotFound(new { detail = "Report not found or has expired" });
+            return Results.NotFound(new { code = "report_not_found", detail = "Report not found or has expired" });
 
         return Results.File(data, "application/zip", "pdf_reports.zip");
     }

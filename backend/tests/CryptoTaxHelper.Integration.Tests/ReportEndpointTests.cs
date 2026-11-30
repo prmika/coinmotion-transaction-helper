@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Encodings.Web;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -83,7 +84,7 @@ public class ReportEndpointTests : IClassFixture<WebApplicationFactory<Program>>
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var detail = JsonDocument.Parse(await response.Content.ReadAsStringAsync())
             .RootElement.GetProperty("detail").GetString();
-        detail.Should().Be("Unable to process the uploaded file.");
+        detail.Should().Be("The CSV file could not be parsed. Check the file is an unmodified Coinmotion export.");
         detail.Should().NotContain("not-a-number");
         detail.Should().NotContain("Input string");
         detail.Should().NotContain("Invalid CSV data");
@@ -268,6 +269,47 @@ public class ReportEndpointTests : IClassFixture<WebApplicationFactory<Program>>
             identity.AddClaim(new Claim("sub", Request.Headers["X-Test-User"].FirstOrDefault() ?? "test-user"));
             identity.AddClaim(new Claim("scope", "tax-helper.reports"));
             return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name)));
+        }
+    }
+
+    [Fact]
+    public async Task Generate_MalformedCsv_ReturnsStableCodeAndLeaksNothing()
+    {
+        var logs = new List<string>();
+        var factory = _factory.WithWebHostBuilder(b =>
+            b.ConfigureLogging(l => l.AddProvider(new CapturingProvider(logs))));
+        var client = factory.CreateClient();
+        const string secret = "SECRET_CSV_VALUE_123";
+        var csv = "time,type,fromCurrency,toCurrency,eurAmount,cryptoAmount,rate,fee,feeCurrency\n"
+                  + $"2024-01-01T10:00:00+02:00,buy,EUR,BTC,{secret},1.0,10000,0,EUR\n";
+        var content = new MultipartFormDataContent();
+        content.Add(new ByteArrayContent(Encoding.UTF8.GetBytes(csv)), "file", "bad.csv");
+
+        var response = await client.PostAsync("/report/generate", content);
+        var body = await response.Content.ReadAsStringAsync();
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        JsonDocument.Parse(body).RootElement.GetProperty("code").GetString().Should().Be("malformed_csv");
+        body.Should().NotContain(secret).And.NotContain("input string");
+        lock (logs)
+        {
+            logs.Should().NotBeEmpty();
+            logs.Should().NotContain(l => l.Contains(secret));
+        }
+    }
+
+    private sealed class CapturingProvider(List<string> sink) : ILoggerProvider
+    {
+        public ILogger CreateLogger(string categoryName) => new Capture(sink);
+        public void Dispose() { }
+        private sealed class Capture(List<string> sink) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+            public bool IsEnabled(LogLevel logLevel) => true;
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            {
+                lock (sink) sink.Add(formatter(state, exception) + (exception?.ToString() ?? ""));
+            }
         }
     }
 }
