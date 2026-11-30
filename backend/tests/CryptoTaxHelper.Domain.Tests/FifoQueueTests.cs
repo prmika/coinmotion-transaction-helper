@@ -112,6 +112,23 @@ public class FifoQueueTests
         result.ConsumedLots.Should().HaveCount(2);
     }
 
+    // Boundary of the CURRENT rule: 3650 fixed days (>=), not ten calendar years.
+    // Whether the rule should be calendar years is an open owner decision (#82).
+    [Theory]
+    [InlineData(3649, 0.2)]
+    [InlineData(3650, 0.4)]
+    [InlineData(3651, 0.4)]
+    public void CalculateCogs_LongHoldingBoundary_UsesFixedDayThreshold(int heldDays, double expectedRate)
+    {
+        var buy = Ts("2010-01-01T10:00:00+00:00");
+        var fifo = new FifoQueue();
+        fifo.AddPurchase(1.0, 1.0, buy);
+
+        var result = fifo.CalculateCogs(1.0, buy.AddDays(heldDays), 100.0);
+
+        result.AssumedCost.Should().BeApproximately(100.0 * expectedRate, Constants.Epsilon);
+    }
+
     [Fact]
     public void CalculateCogs_SmallRounding_DoesNotThrow()
     {
