@@ -31,9 +31,12 @@ public class CoinmotionCsvParser : IBrokerFileParser
 
         for (var lineNum = 1; lineNum < lines.Length; lineNum++)
         {
-            var fields = ParseCsvLine(lines[lineNum]);
-            if (fields.Length < headers.Length)
+            if (string.IsNullOrWhiteSpace(lines[lineNum]))
                 continue;
+
+            var fields = ParseCsvLine(lines[lineNum]);
+            if (fields.Length != headers.Length)
+                throw new FormatException($"CSV row {lineNum + 1} has {fields.Length} fields; expected {headers.Length}.");
 
             try
             {
