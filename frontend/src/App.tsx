@@ -23,6 +23,10 @@ function App() {
   const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  useEffect(() => {
     completeLogin()
       .then((completed) => completed && setAccessToken(getAccessToken()))
       .catch((error: unknown) =>
