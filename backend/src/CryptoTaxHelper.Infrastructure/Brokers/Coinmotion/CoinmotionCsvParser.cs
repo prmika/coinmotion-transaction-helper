@@ -18,7 +18,9 @@ public class CoinmotionCsvParser : IBrokerFileParser
 
     internal static IReadOnlyList<NormalizedTransaction> Parse(string csvContent)
     {
-        var lines = csvContent.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        var lines = csvContent.Split('\n')
+            .Where(l => !string.IsNullOrWhiteSpace(l))
+            .ToArray();
         if (lines.Length < 2)
             return [];
 
