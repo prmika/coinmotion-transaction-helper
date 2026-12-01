@@ -27,7 +27,11 @@ public class CoinmotionCsvParser : IBrokerFileParser
         var headers = ParseCsvLine(lines[0]);
         var headerIndex = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < headers.Length; i++)
-            headerIndex[headers[i].Trim()] = i;
+        {
+            var name = headers[i].Trim();
+            if (!headerIndex.TryAdd(name, i))
+                throw new FormatException($"CSV header has duplicate column '{name}'.");
+        }
 
         var transactions = new List<NormalizedTransaction>();
 
