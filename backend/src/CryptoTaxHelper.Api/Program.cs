@@ -22,7 +22,13 @@ if (retention.Ttl <= TimeSpan.Zero || retention.SweepInterval <= TimeSpan.Zero)
 builder.Services.AddInfrastructure(retention);
 builder.Services.AddScoped<ReportService>();
 builder.Services.Configure<CryptoTaxHelper.Infrastructure.FeedbackStorageOptions>(builder.Configuration.GetSection("Feedback"));
-builder.Services.AddSingleton<CryptoTaxHelper.Application.Interfaces.IFeedbackStore, CryptoTaxHelper.Infrastructure.FileFeedbackStore>();
+builder.Services.Configure<CryptoTaxHelper.Infrastructure.FeedbackForwardingOptions>(builder.Configuration.GetSection("Feedback"));
+builder.Services.AddSingleton<CryptoTaxHelper.Infrastructure.FileFeedbackStore>();
+builder.Services.AddHttpClient<CryptoTaxHelper.Application.Interfaces.IFeedbackStore>(c => c.Timeout = TimeSpan.FromSeconds(5))
+    .AddTypedClient<CryptoTaxHelper.Application.Interfaces.IFeedbackStore>((c, sp) => new CryptoTaxHelper.Infrastructure.WebhookFeedbackForwarder(
+        sp.GetRequiredService<CryptoTaxHelper.Infrastructure.FileFeedbackStore>(), c,
+        sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<CryptoTaxHelper.Infrastructure.FeedbackForwardingOptions>>(),
+        sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<CryptoTaxHelper.Infrastructure.WebhookFeedbackForwarder>>()));
 
 // HTTP boundary limits (upload size, rate limits). See HttpLimitsOptions.
 // HTTP boundary limits (upload size, rate limits). See HttpLimitsOptions.
