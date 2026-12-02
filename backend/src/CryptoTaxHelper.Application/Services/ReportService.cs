@@ -316,6 +316,11 @@ public class ReportService
 
     private static void ValidateFinancialInputs(NormalizedTransaction tx)
     {
+        if (tx.Type == TransactionType.Sell && tx.CryptoAmount <= 0)
+        {
+            var row = tx.SourceRow is { } r ? $"Row {r}: " : "";
+            throw new ArgumentException($"{row}Sell crypto amount must be greater than zero", nameof(tx));
+        }
         if (tx.CryptoAmount < 0)
             throw new ArgumentException("Crypto amount must be finite and non-negative", nameof(tx));
         if (tx.FiatAmount < 0)

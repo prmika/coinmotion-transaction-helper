@@ -298,4 +298,18 @@ public class ReportServiceTests
         act.Should().Throw<ArgumentException>();
     }
 
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void ProcessTransactions_SellWithNonPositiveCrypto_ThrowsWithRowNumber(int amount)
+    {
+        var txs = new List<NormalizedTransaction>
+        {
+            new() { Time = Ts("2024-01-01T00:00:00+00:00"), Type = TransactionType.Buy, FromCurrency = "EUR", ToCurrency = "BTC", CryptoAmount = 1, FiatAmount = 100, Rate = 100, Fee = 0, FeeCurrency = "EUR", Source = "Coinmotion Oy", SourceRow = 2, SourceCryptoAmount = "1" },
+            new() { Time = Ts("2024-01-02T00:00:00+00:00"), Type = TransactionType.Sell, FromCurrency = "BTC", ToCurrency = "EUR", CryptoAmount = amount, FiatAmount = 50, Rate = 50, Fee = 0, FeeCurrency = "EUR", Source = "Coinmotion Oy", SourceRow = 7, SourceCryptoAmount = amount.ToString() }
+        };
+        var act = () => ReportService.ProcessTransactions(txs);
+        act.Should().Throw<ArgumentException>().WithMessage("Row 7:*");
+    }
 }
