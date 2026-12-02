@@ -4,6 +4,7 @@ import type { ChangeEvent, FormEvent } from "react";
 import type { BrokerConfig } from "../config/brokerConfigs";
 import { computeQuote } from "../pricing";
 import { translations, type Language } from "../i18n";
+import { getPricingExplanation } from "../pricingExplanation";
 
 type UploadStatus = "idle" | "uploading" | "success" | "error";
 type ModalStep = "disclaimer" | "instructions" | "upload" | "done" | "support";
@@ -296,6 +297,27 @@ function BrokerModal({
             <div className="status status--warning" role="note">
               {t.completenessWarning}
             </div>
+            {(() => {
+              const p = getPricingExplanation(language);
+              return (
+                <div className="pricing-explanation" role="note">
+                  <h4>{p.title}</h4>
+                  <p>{p.intro}</p>
+                  <ul>
+                    <li>{p.baseLine}</li>
+                    <li>{p.variableLine}</li>
+                    <li>{p.minimumLine}</li>
+                  </ul>
+                  <p>{p.examplesTitle}:</p>
+                  <ul>
+                    {p.examples.map((ex) => (
+                      <li key={ex}>{ex}</li>
+                    ))}
+                  </ul>
+                  <p className="muted">{p.note}</p>
+                </div>
+              );
+            })()}
             <form className="upload" onSubmit={handleSubmit}>
               {brokerConfig.hasYearSelection && (
                 <div className="field-row">
