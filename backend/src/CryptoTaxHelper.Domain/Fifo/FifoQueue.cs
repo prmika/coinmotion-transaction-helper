@@ -45,8 +45,7 @@ public class FifoQueue
             var lot = _queue.First.Value;
             _queue.RemoveFirst();
 
-            var heldDays = (soldTime - lot.Time).TotalDays;
-            var assumedRate = heldDays >= Constants.LongHoldingPeriodDays
+            var assumedRate = HoldingPeriod.IsLongHolding(lot.Time, soldTime)
                 ? Constants.LongHoldingAssumedRate
                 : Constants.ShortHoldingAssumedRate;
 
