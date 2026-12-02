@@ -18,10 +18,8 @@ public class CoinmotionCsvParser : IBrokerFileParser
 
     internal static IReadOnlyList<NormalizedTransaction> Parse(string csvContent)
     {
-        var lines = csvContent.Split('\n')
-            .Where(l => !string.IsNullOrWhiteSpace(l))
-            .ToArray();
-        if (lines.Length < 2)
+        var lines = SplitRecords(csvContent);
+        if (lines.Count < 2)
             return [];
 
         var headers = ParseCsvLine(lines[0]);
@@ -35,7 +33,7 @@ public class CoinmotionCsvParser : IBrokerFileParser
 
         var transactions = new List<NormalizedTransaction>();
 
-        for (var lineNum = 1; lineNum < lines.Length; lineNum++)
+        for (var lineNum = 1; lineNum < lines.Count; lineNum++)
         {
             if (string.IsNullOrWhiteSpace(lines[lineNum]))
                 continue;
@@ -134,6 +132,46 @@ public class CoinmotionCsvParser : IBrokerFileParser
         }
 
         return transactions.OrderBy(t => t.Time).ToList();
+    }
+
+    // Splits on CR, LF or CRLF only when outside quotes, so quoted fields may contain newlines.
+    // Blank (whitespace-only) records are dropped. Quote characters are kept for ParseCsvLine.
+    private static List<string> SplitRecords(string content)
+    {
+        var records = new List<string>();
+        var sb = new System.Text.StringBuilder();
+        var inQuotes = false;
+
+        void Flush()
+        {
+            var r = sb.ToString();
+            sb.Clear();
+            if (!string.IsNullOrWhiteSpace(r))
+                records.Add(r);
+        }
+
+        for (var i = 0; i < content.Length; i++)
+        {
+            var c = content[i];
+            if (c == '"')
+            {
+                inQuotes = !inQuotes;
+                sb.Append(c);
+            }
+            else if ((c == '\n' || c == '\r') && !inQuotes)
+            {
+                if (c == '\r' && i + 1 < content.Length && content[i + 1] == '\n')
+                    i++;
+                Flush();
+            }
+            else
+            {
+                sb.Append(c);
+            }
+        }
+
+        Flush();
+        return records;
     }
 
     private static string GetField(string[] fields, Dictionary<string, int> headerIndex, string columnName)
