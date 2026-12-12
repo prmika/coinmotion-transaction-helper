@@ -33,7 +33,7 @@ npm run lint
 npm run build
 ```
 
-The initial inspection environment did not have the .NET SDK. A user-local .NET 10 SDK is now installed at `/home/mikau/.dotnet`; export `DOTNET_ROOT=/home/mikau/.dotnet` and prepend it to `PATH` when running backend commands in this environment.
+If `dotnet` is not on `PATH`, the SDK may be a user-local install (for example `$HOME/.dotnet`); export `DOTNET_ROOT` to that directory and prepend it to `PATH` before running backend commands.
 
 Use the narrowest relevant validation after a change, then run the broader applicable checks before declaring completion. Run `git diff --check` before finishing.
 
