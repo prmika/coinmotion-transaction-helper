@@ -1,4 +1,4 @@
-import { PRICING_CONFIG } from "./config/pricingConfig.ts";
+import { PRICING_CONFIG } from "./pricingConfig.ts";
 
 export type Quote = {
   transactions: number;

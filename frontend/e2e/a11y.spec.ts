@@ -49,6 +49,22 @@ test('modal is labelled, traps focus, and closes on Escape returning focus', asy
   await expect(opener).toBeFocused()
 })
 
+test('signed-in users can return from FAQ to the dashboard and log out', async ({ page }) => {
+  const { dialog } = await openModal(page)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+
+  const faqToggle = page.getByRole('button', { name: 'UKK', exact: true })
+  await faqToggle.click()
+  await page.getByRole('button', { name: 'Takaisin päänäkymään' }).click()
+  await expect(page.locator('.app__main--dashboard')).toBeVisible()
+  await expect(faqToggle).toBeFocused()
+
+  await page.locator('.account-menu summary').click()
+  await page.getByRole('button', { name: 'Kirjaudu ulos' }).click()
+  await expect(page.locator('.app__main--welcome')).toBeVisible()
+})
+
 test('upload flow is completable by keyboard only, file input is focusable', async ({ page }) => {
   const { dialog } = await openModal(page)
 

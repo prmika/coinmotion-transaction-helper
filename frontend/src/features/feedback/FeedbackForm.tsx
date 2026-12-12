@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { translations, type Language } from "../i18n";
+import { translations, type Language } from "../../i18n";
+import "./FeedbackForm.css";
 
 interface Props {
   apiBaseUrl: string;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { uploadErrorMessage } from "./uploadErrors.ts";
-import { translations } from "./i18n.ts";
+import { translations } from "../../i18n.ts";
 
 for (const lang of ["fi", "en"] as const) {
   const t = translations[lang].brokerModal.errors;

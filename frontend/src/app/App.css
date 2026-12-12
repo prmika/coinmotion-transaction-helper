@@ -924,75 +924,8 @@ button.primary:not(:disabled):hover {
   padding-left: 1.25rem;
 }
 
-.faq__item {
-  border-bottom: 1px solid rgba(128, 128, 128, 0.3);
-  padding: 0.7rem 0;
-}
-
-.faq__item summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.app__feedback {
-  max-width: 40rem;
-  margin: 2rem auto;
-  padding: 0 1rem;
-}
-
-.feedback__note {
-  color: #666;
-  font-size: 0.85rem;
-}
-
-.feedback__form {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.feedback__form label {
-  display: grid;
-  gap: 0.25rem;
-  font-size: 0.9rem;
-}
-
-.feedback__form textarea,
-.feedback__form input,
-.feedback__form select {
-  font: inherit;
-  padding: 0.5rem;
-}
-
-.app__feedback {
-  max-width: 40rem;
-  margin: 2rem auto;
-  padding: 0 1rem;
-}
-
-.feedback__note {
-  color: #666;
-  font-size: 0.85rem;
-}
-
-.feedback__form {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.feedback__form label {
-  display: grid;
-  gap: 0.25rem;
-  font-size: 0.9rem;
-}
-
-.feedback__form textarea,
-.feedback__form input,
-.feedback__form select {
-  font: inherit;
-  padding: 0.5rem;
-}
-
 /* Programmatic focus targets (dialog container, step headings) need no ring. */
 .modal [tabindex="-1"]:focus {
   outline: none;
+}
 }

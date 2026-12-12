@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getFaqItems } from "./faq.ts";
-import { PRICING_CONFIG } from "./config/pricingConfig.ts";
+import { PRICING_CONFIG } from "../reports/pricingConfig.ts";
 
 for (const lang of ["fi", "en"] as const) {
   test(`faq ${lang}: has 5 items and pricing uses PRICING_CONFIG`, () => {
