@@ -992,6 +992,21 @@ button.primary:not(:disabled):hover {
   padding: 0.5rem;
 }
 
+.pricing-explanation {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid #333;
+  border-radius: 6px;
+  font-size: 0.82rem;
+}
+
+.pricing-explanation h4 {
+  margin: 0 0 0.5rem;
+}
+
+.pricing-explanation ul {
+  margin: 0.4rem 0;
+  padding-left: 1.25rem;
 /* Programmatic focus targets (dialog container, step headings) need no ring. */
 .modal [tabindex="-1"]:focus {
   outline: none;
