@@ -272,7 +272,7 @@ public class ReportServiceTests
     }
 
     [Fact]
-    public void ProcessTransactions_IncludesEurBuyAndSellFeesInProfitLoss()
+    public void ProcessTransactions_FeesAreStatedSeparately_NotInCostBasisOrProceeds()
     {
         var transactions = new List<NormalizedTransaction>
         {
@@ -281,10 +281,43 @@ public class ReportServiceTests
         };
         var report = ReportService.ProcessTransactions(transactions);
         var sell = report.Currencies["BTC"].Transactions.Single(t => t.Type == TransactionType.Sell);
-        sell.CostBasis.Should().Be(90);
-        sell.Fee.Should().Be(5);
-        sell.ProfitLoss.Should().Be(5);
-        report.Currencies["BTC"].Years["2024"].Total.Should().Be(5);
+        sell.CostBasis.Should().Be(80);          // buy fee 10 not added
+        sell.EurAmount.Should().Be(100);          // sell fee 5 not deducted
+        sell.ProfitLoss.Should().Be(20);          // 100 - 80
+        var y = report.Currencies["BTC"].Years["2024"];
+        y.Total.Should().Be(20);
+        y.BuyFees.Should().Be(10);
+        y.SellFees.Should().Be(5);
+    }
+
+    [Fact]
+    public async Task Pdf_TextLayer_StatesBuyAndSellFees()
+    {
+        var transactions = new List<NormalizedTransaction>
+        {
+            new() { Time = Ts("2024-01-01T10:00:00+02:00"), Type = TransactionType.Buy, FromCurrency = "EUR", ToCurrency = "BTC", CryptoAmount = 1, FiatAmount = 80, Rate = 80, Fee = 12.34m, FeeCurrency = "EUR", Source = "Test" },
+            new() { Time = Ts("2024-02-01T10:00:00+02:00"), Type = TransactionType.Sell, FromCurrency = "BTC", ToCurrency = "EUR", CryptoAmount = 1, FiatAmount = 100, Rate = 100, Fee = 5.67m, FeeCurrency = "EUR", Source = "Test" }
+        };
+        var report = ReportService.ProcessTransactions(transactions);
+        QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+        // The generator formats numbers with the current culture; pin it so the test is host-independent.
+        var previousCulture = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
+        byte[] zip;
+        try { zip = await new CryptoTaxHelper.Infrastructure.Reports.PdfReportGenerator().GeneratePdfZipAsync(report); }
+        finally { System.Globalization.CultureInfo.CurrentCulture = previousCulture; }
+
+        using var archive = new System.IO.Compression.ZipArchive(new MemoryStream(zip));
+        using var pdfStream = archive.GetEntry("BTC_report.pdf")!.Open();
+        var ms = new MemoryStream();
+        pdfStream.CopyTo(ms);
+        using var doc = UglyToad.PdfPig.PdfDocument.Open(ms.ToArray());
+        var text = string.Join(" ", doc.GetPages().SelectMany(p => p.GetWords()).Select(w => w.Text));
+
+        text.Should().Contain("Buy Fees (EUR)").And.Contain("Sell Fees (EUR)");
+        text.Should().Contain("80.00 100.00 12.34 5.67");   // buy vol, sell vol, buy fees, sell fees
+        // gain 100 - 80 = 20: fees not folded into cost basis or proceeds
+        text.Should().NotContain("92.34").And.NotContain("94.33").And.NotContain("14.33");
     }
 
     [Fact]

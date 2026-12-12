@@ -66,6 +66,8 @@ public class ReportService
                 if (tx.Type == TransactionType.Buy)
                 {
                     HandleBuy(fifo, tx);
+                    if (tx.FeeCurrency == "EUR")
+                        years[txYear].BuyFees += RoundMoney(tx.Fee);
                     processed.Add(ToProcessed(tx));
                 }
                 else if (tx.Type == TransactionType.Sell)
@@ -223,8 +225,8 @@ public class ReportService
     private static void HandleBuy(FifoQueue fifo, NormalizedTransaction tx)
     {
         if (tx.CryptoAmount <= 0) return;
-        var acquisitionCost = tx.FiatAmount + (tx.FeeCurrency == "EUR" ? tx.Fee : 0m);
-        var pricePerUnit = acquisitionCost / tx.CryptoAmount;
+        // Owner decision (#54): purchase fees are NOT part of acquisition cost.
+        var pricePerUnit = tx.FiatAmount / tx.CryptoAmount;
         fifo.AddPurchase(tx.CryptoAmount, pricePerUnit, tx.Time);
     }
 
@@ -236,6 +238,8 @@ public class ReportService
 
         var totalRevenue = tx.FiatAmount;
         var feeEur = tx.FeeCurrency == "EUR" ? tx.Fee : 0m;
+        // Owner decision (#54): sale fees are stated separately, not deducted from proceeds.
+        years[txYear].SellFees += RoundMoney(feeEur);
 
         var result = fifo.CalculateCogs(tx.CryptoAmount, tx.Time, totalRevenue);
         var pricePerUnit = totalRevenue / tx.CryptoAmount;
@@ -253,11 +257,12 @@ public class ReportService
             var lotCostBasisUsed = Math.Max(lotCostBasis, lotAssumedCost);
             var lotMethod = lotAssumedCost > lotCostBasis ? "assumption" : "fifo";
 
+            // Informational per-lot allocation of the sale fee; not used in gain math.
             var lotFee = 0m;
             if (feeEur > 0 && totalRevenue > 0)
                 lotFee = feeEur * (lotRevenue / totalRevenue);
 
-            var lotProfitLoss = lotRevenue - lotFee - lotCostBasisUsed;
+            var lotProfitLoss = lotRevenue - lotCostBasisUsed;
             var roundedRevenue = RoundMoney(lotRevenue);
             var roundedCostBasis = RoundMoney(lotCostBasis);
             var roundedAssumedCost = RoundMoney(lotAssumedCost);
@@ -273,14 +278,12 @@ public class ReportService
                 years[txYear].Wins += roundedProfitLoss;
                 years[txYear].ProfitSellVolume += roundedRevenue;
                 years[txYear].ProfitBuyVolume += roundedCostBasisUsed;
-                years[txYear].ProfitFees += roundedFee;
             }
             else
             {
                 years[txYear].Losses += Math.Abs(roundedProfitLoss);
                 years[txYear].LossSellVolume += roundedRevenue;
                 years[txYear].LossBuyVolume += roundedCostBasisUsed;
-                years[txYear].LossFees += roundedFee;
             }
 
             years[txYear].TotalBuyVolume += roundedCostBasisUsed;
