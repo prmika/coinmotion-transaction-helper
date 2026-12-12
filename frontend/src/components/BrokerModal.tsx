@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useDialogA11y } from "./useDialogA11y";
 import { formatEur } from "../format";
 import type { ChangeEvent, FormEvent } from "react";
 import type { BrokerConfig } from "../config/brokerConfigs";
@@ -180,25 +181,42 @@ function BrokerModal({
     }
   };
 
+  const contentRef = useRef<HTMLDivElement>(null);
+  const lightboxRef = useRef<HTMLDivElement>(null);
+  const dialogOpen = isOpen && brokerConfig !== null;
+  useDialogA11y(dialogOpen, contentRef, onClose, isPreviewOpen);
+  useDialogA11y(dialogOpen && isPreviewOpen, lightboxRef, () =>
+    setIsPreviewOpen(false),
+  );
+
+  // Move focus to the new step heading so keyboard and screen-reader users
+  // land on the new content when the clicked button unmounts.
+  useEffect(() => {
+    if (!dialogOpen) return;
+    contentRef.current
+      ?.querySelector<HTMLElement>(".modal__section h3")
+      ?.focus();
+  }, [dialogOpen, step]);
+
   if (!isOpen || !brokerConfig) return null;
 
   return (
-    <div className="modal" role="dialog" aria-modal="true">
+    <div
+      className="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="broker-modal-title"
+    >
       <div
         className="modal__backdrop"
         onClick={onClose}
-        onKeyDown={(e) =>
-          (e.key === "Enter" || e.key === "Escape") && onClose()
-        }
-        role="button"
-        tabIndex={0}
-        aria-label={t.close}
+        aria-hidden="true"
       />
-      <div className="modal__content">
+      <div className="modal__content" ref={contentRef} tabIndex={-1}>
         <header className="modal__header">
           <div>
             <p className="modal__eyebrow">{brokerConfig.name}</p>
-            <h2>{t.title}</h2>
+            <h2 id="broker-modal-title">{t.title}</h2>
           </div>
           <button
             type="button"
@@ -212,7 +230,7 @@ function BrokerModal({
 
         {step === "disclaimer" && brokerTranslation && (
           <section className="modal__section">
-            <h3>{brokerTranslation.disclaimerTitle}</h3>
+            <h3 tabIndex={-1}>{brokerTranslation.disclaimerTitle}</h3>
             <div className="modal__copy">
               {brokerTranslation.disclaimerParagraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
@@ -244,7 +262,7 @@ function BrokerModal({
 
         {step === "instructions" && brokerTranslation && (
           <section className="modal__section">
-            <h3>{brokerTranslation.instructionsTitle}</h3>
+            <h3 tabIndex={-1}>{brokerTranslation.instructionsTitle}</h3>
             <div className="modal__page">
               <div className="modal__copy">
                 <ol className="steps">
@@ -292,7 +310,7 @@ function BrokerModal({
 
         {step === "upload" && (
           <section className="modal__section">
-            <h3>{t.uploadTitle}</h3>
+            <h3 tabIndex={-1}>{t.uploadTitle}</h3>
             <p className="muted">{t.uploadDescription}</p>
             <div className="status status--warning" role="note">
               {t.completenessWarning}
@@ -396,7 +414,7 @@ function BrokerModal({
 
         {step === "done" && (
           <section className="modal__section">
-            <h3>{t.supportTitle}</h3>
+            <h3 tabIndex={-1}>{t.supportTitle}</h3>
 
             {status === "error" && errorMessage ? (
               <div className="status status--error" role="alert">
@@ -458,7 +476,7 @@ function BrokerModal({
 
         {step === "support" && (
           <section className="modal__section">
-            <h3>{t.donateTitle}</h3>
+            <h3 tabIndex={-1}>{t.donateTitle}</h3>
             <p className="muted accent">{t.donateDescription}</p>
             <div className="modal__copy">
               <a
@@ -484,19 +502,18 @@ function BrokerModal({
       </div>
 
       {isPreviewOpen && brokerTranslation && brokerConfig.videoAssetPath && (
-        <div className="lightbox" role="dialog" aria-modal="true">
+        <div
+          className="lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={brokerTranslation.videoTitle}
+        >
           <div
             className="lightbox__backdrop"
             onClick={() => setIsPreviewOpen(false)}
-            onKeyDown={(e) =>
-              (e.key === "Enter" || e.key === "Escape") &&
-              setIsPreviewOpen(false)
-            }
-            role="button"
-            tabIndex={0}
-            aria-label={t.close}
+            aria-hidden="true"
           />
-          <div className="lightbox__content">
+          <div className="lightbox__content" ref={lightboxRef} tabIndex={-1}>
             <button
               type="button"
               className="lightbox__close"

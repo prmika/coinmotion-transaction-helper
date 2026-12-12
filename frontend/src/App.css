@@ -670,8 +670,22 @@ button.primary:not(:disabled):hover {
   padding: 0.5rem 0.75rem;
 }
 
+/* Visually hidden but still focusable, so the file picker works by keyboard. */
 .file-input input {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.file-input {
+  position: relative;
+}
+
+.file-input input:focus-visible + .file-input__button {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .file-input__button {
@@ -993,4 +1007,7 @@ button.primary:not(:disabled):hover {
 .pricing-explanation ul {
   margin: 0.4rem 0;
   padding-left: 1.25rem;
+/* Programmatic focus targets (dialog container, step headings) need no ring. */
+.modal [tabindex="-1"]:focus {
+  outline: none;
 }
