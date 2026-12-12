@@ -78,6 +78,8 @@ test('upload flow is completable by keyboard only, file input is focusable', asy
   await dialog.locator('button.primary').focus()
   await page.keyboard.press('Enter') // upload
 
+  await expect(dialog.getByRole('heading', { name: 'Näin hinta muodostuu' })).toBeVisible()
+
   // The file input must be reachable via Tab (not display:none).
   const file = dialog.locator('input[type=file]')
   await expect(file).toBeVisible()
