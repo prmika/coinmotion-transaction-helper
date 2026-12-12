@@ -27,6 +27,8 @@ export default defineConfig({
   webServer: {
     command: 'npm run dev -- --port 5173 --strictPort',
     url: 'http://localhost:5173',
+    // Fake OIDC authority so e2e can reach the signed-in dashboard (requests are mocked).
+    env: { VITE_OIDC_AUTHORITY: 'http://idp.test', VITE_OIDC_CLIENT_ID: 'e2e' },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
