@@ -1,5 +1,5 @@
-import { formatEur } from "./format.ts";
-import { PRICING_CONFIG } from "./config/pricingConfig.ts";
+import { formatEur } from "../../shared/format.ts";
+import { PRICING_CONFIG } from "../reports/pricingConfig.ts";
 
 export type FaqLanguage = "fi" | "en";
 export type FaqItem = { id: string; question: string; answer: string };

@@ -6,8 +6,8 @@ The report service uses **FIFO lots** per cryptocurrency. See
 - **Fees (EUR) are stated separately (owner decision, #54).** Purchase fees are **not** added to acquisition cost and selling fees are **not** deducted from proceeds. They are entered separately in OmaVero; the PDF yearly summary shows Buy Fees and Sell Fees per year. Per-lot `Fee` on sell rows is informational only.
 - **Non-EUR fees.** Fees in currencies other than EUR are retained in the transaction data but are **not** converted, summed or included in the calculation.
 - **Deemed cost.** The selected cost basis for a lot is the larger of its FIFO acquisition cost and the applicable deemed cost:
-  - **20%** of proceeds for holdings under 3,650 days;
-  - **40%** at or above 3,650 days.
+  - **20%** of proceeds for holdings under ten calendar years;
+  - **40%** at or above ten calendar years.
 - **Rounding.** Monetary lot outputs and year aggregates are rounded to two decimals using midpoint-away-from-zero rounding.
 - **Validation.** Crypto amounts, fiat amounts, rates, and fees must be finite and non-negative. Invalid values are rejected before processing.
 - **Inventory.** If inventory is insufficient, the service fails closed (`InsufficientInventoryException`) rather than producing a partial report.

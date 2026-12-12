@@ -1,5 +1,5 @@
-import { PRICING_CONFIG } from "./config/pricingConfig.ts";
-import { formatEur } from "./format.ts";
+import { PRICING_CONFIG } from "./pricingConfig.ts";
+import { formatEur } from "../../shared/format.ts";
 import { computeQuote } from "./pricing.ts";
 
 export type PricingExplanationLanguage = "fi" | "en";

@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getPricingExplanation, PRICING_EXAMPLES } from "./pricingExplanation.ts";
-import { PRICING_CONFIG } from "./config/pricingConfig.ts";
+import { PRICING_CONFIG } from "./pricingConfig.ts";
 import { computeQuote } from "./pricing.ts";
-import { formatEur } from "./format.ts";
+import { formatEur } from "../../shared/format.ts";
 
 for (const lang of ["fi", "en"] as const) {
   test(`pricing explanation ${lang}: shows config base, minimum and matching examples`, () => {

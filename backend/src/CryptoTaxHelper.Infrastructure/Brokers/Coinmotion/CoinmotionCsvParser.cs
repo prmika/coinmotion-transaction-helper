@@ -125,8 +125,9 @@ public class CoinmotionCsvParser : IBrokerFileParser
 
                 transactions.Add(tx);
             }
-            catch (Exception ex)
+            catch (FormatException ex)
             {
+                Console.WriteLine($"Error parsing CSV row {lineNum + 1}: {ex.Message}");
                 throw new FormatException($"Error parsing CSV row {lineNum + 1}.");
             }
         }

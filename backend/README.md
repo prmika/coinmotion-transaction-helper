@@ -9,7 +9,7 @@ dotnet build
 dotnet run --project src/CryptoTaxHelper.Api
 ```
 
-API starts on http://localhost:8000
+API starts on <http://localhost:8000>
 
 ## Run Tests
 

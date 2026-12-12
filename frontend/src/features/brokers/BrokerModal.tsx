@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { useDialogA11y } from "./useDialogA11y";
-import { formatEur } from "../format";
+import { useDialogA11y } from "../../shared/useDialogA11y";
+import { formatEur } from "../../shared/format";
 import type { ChangeEvent, FormEvent } from "react";
-import type { BrokerConfig } from "../config/brokerConfigs";
-import { computeQuote } from "../pricing";
-import { translations, type Language } from "../i18n";
-import { getPricingExplanation } from "../pricingExplanation";
+import type { BrokerConfig } from "../../config/brokerConfigs";
+import { computeQuote } from "../reports/pricing";
+import { translations, type Language } from "../../i18n";
+import { getPricingExplanation } from "../reports/pricingExplanation";
 
 type UploadStatus = "idle" | "uploading" | "success" | "error";
 type ModalStep = "disclaimer" | "instructions" | "upload" | "done" | "support";
@@ -16,7 +16,7 @@ type PricingMetrics = {
   total_profit_loss_eur: number;
 };
 
-import { uploadErrorMessage } from "../uploadErrors";
+import { uploadErrorMessage } from "../reports/uploadErrors";
 
 type BrokerModalProps = {
   isOpen: boolean;
